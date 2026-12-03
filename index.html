@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Joumana & Bassam — Katb Ketab</title>
+<title>Bassam & Joumana — Katb Ketab</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--wine:#6f1d2f;--deep:#3d0f1a;--ivory:#fbf6f2;--blush:#f1dcd6;--ink:#2b1a1f;--soft:#80636b;--gold:#b98a45}
@@ -149,10 +149,10 @@ footer .serif{font-size:2rem}
 <button id="mus" type="button" aria-label="Toggle music">🎵</button>
 
 <header class="hero">
-  <img id="hero" alt="Joumana and Bassam">
+  <img id="hero" alt="Bassam and Joumana">
   <div class="wrap">
     <p>Please join us for the Katb Ketab of</p>
-    <h1>Joumana<em>&amp;</em>Bassam</h1>
+    <h1>Bassam<em>&amp;</em>Joumana</h1>
     <p id="heroDate"></p>
   </div>
 </header>
@@ -190,7 +190,7 @@ footer .serif{font-size:2rem}
 <section class="sec dark">
   <div class="wrap">
     <h2>Leave us a message</h2>
-    <p>Your words will go straight to Joumana and Bassam.</p>
+    <p>Your words will go straight to Bassam and Joumana.</p>
     <form id="wf">
       <input type="text" name="bot" id="wbot" hidden tabindex="-1" autocomplete="off">
       <input type="text" name="name" placeholder="Your name" maxlength="40" required>
@@ -213,7 +213,7 @@ footer .serif{font-size:2rem}
   </div>
 </section>
 
-<footer><div class="serif">Joumana &amp; Bassam</div><div id="fDate"></div></footer>
+<footer><div class="serif">Bassam &amp; Joumana</div><div id="fDate"></div></footer>
 <audio id="aud" preload="auto"></audio>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -238,7 +238,7 @@ $("dDate").textContent=C.dateText;$("dTime").textContent=C.timeText;$("dPlace").
 $("sDate").textContent="23 December 2026 · "+C.place;$("fDate").textContent=C.dateText;
 $("map").href=C.map;
 var message = encodeURIComponent(
-  "Hi! I'll be there for Joumana & Bassam's Katb Ketab 🤍"
+  "Hi! I'll be there for Bassam & Joumana's Katb Ketab 🤍"
 );
 
 $("rsvpBassam").href =
@@ -260,8 +260,7 @@ $("intro").onclick=function(){this.classList.add("go");
   if(C.song){var go=function(){aud.currentTime=C.songStart;aud.play().catch(function(){})};
     if(aud.readyState>0)go();else{aud.addEventListener("loadedmetadata",go,{once:true});aud.load()}}};
 /* Forms: Supabase (configure the two values below before deploying) */
-var SUPABASE_URL = "https://ycbmqgoubsxfykmwovih.supabase.co/rest/v1/
-";
+var SUPABASE_URL = "https://ycbmqgoubsxfykmwovih.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_WxCFRJ2XwFqqRMbeoDFkdA_p6qmkVh4";
 var supabaseClient = null;
 if (window.supabase && SUPABASE_URL.indexOf("YOUR-") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR_") === -1) {
