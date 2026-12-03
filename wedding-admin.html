@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bassam &amp; Joumana — Private Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#332b2b;--muted:#817575;--rose:#b87979;--paper:#fffaf8;--line:#eadfdb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{padding:25px 18px;text-align:center;background:#f3e7e3;border-bottom:1px solid var(--line)}
+h1{font-family:Georgia,serif;font-weight:400;margin:0;font-size:30px}header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:1050px;margin:28px auto;padding:0 16px}.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 25px #503a3a0a}
+.login{max-width:430px;margin:55px auto}.field{display:block;width:100%;padding:12px 13px;margin:8px 0 14px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+button,.btn{border:0;border-radius:9px;background:var(--rose);color:white;padding:11px 16px;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+button.secondary{background:#766767}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin:18px 0}.tabs button{background:#e9ddda;color:var(--ink)}.tabs button.active{background:var(--rose);color:white}
+.item{border-top:1px solid var(--line);padding:16px 0;display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.item:first-child{border-top:0}
+.meta{color:var(--muted);font-size:13px}.message{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.media{display:flex;gap:14px;align-items:center;min-width:0}.thumb{width:105px;height:85px;object-fit:cover;border-radius:9px;background:#eee}.fileicon{width:105px;height:85px;border-radius:9px;background:#f3e7e3;display:grid;place-items:center;font-size:28px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{padding:24px 0;color:var(--muted);text-align:center}
+#error{color:#a33;white-space:pre-wrap}.hidden{display:none!important}
+@media(max-width:600px){.item{display:block}.media{margin-bottom:10px}.thumb,.fileicon{width:85px;height:72px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><h1>Bassam &amp; Joumana</h1><p>Private Wedding Admin Dashboard</p></header>
+<main>
+<section id="login" class="panel login">
+<h2>Admin sign in</h2>
+<p class="meta">Sign in with the admin account created in Supabase.</p>
+<form id="loginForm">
+<label>Email<input class="field" id="email" type="email" autocomplete="username" required></label>
+<label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label>
+<button type="submit">Sign in</button>
+</form><p id="loginStatus" class="meta" role="status"></p><p id="error"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="toolbar"><div><h2 style="margin:0">Wedding submissions</h2><span id="counts" class="meta"></span></div><div class="actions"><button class="secondary" id="refresh">Refresh</button><button id="logout">Sign out</button></div></div>
+<div class="tabs"><button class="active" data-tab="messages">Guest messages</button><button data-tab="uploads">Photos &amp; videos</button></div>
+<section id="messages" class="panel"><div id="messageList"><p class="empty">Loading messages…</p></div></section>
+<section id="uploads" class="panel hidden"><div id="uploadList"><p class="empty">Loading uploads…</p></div></section>
+<p id="dashStatus" class="meta" role="status"></p>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://ycbmqgoubsxfykmwovih.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_WxCFRJ2XwFqqRMbeoDFkdA_p6qmkVh4";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function date(s){return s?new Date(s).toLocaleString():"";}
+function setSignedIn(on){$("login").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on);}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("loginStatus").textContent="Signing in…";$("error").textContent="";
+ const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){$("loginStatus").textContent="";$("error").textContent=error.message;return;}
+ $("loginStatus").textContent="";setSignedIn(true);await loadAll();
+});
+$("logout").onclick=async()=>{await sb.auth.signOut();setSignedIn(false);};
+$("refresh").onclick=loadAll;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+ $("messages").classList.toggle("hidden",b.dataset.tab!=="messages");
+ $("uploads").classList.toggle("hidden",b.dataset.tab!=="uploads");
+});
+async function loadAll(){
+ $("dashStatus").textContent="Refreshing…";
+ const [m,u]=await Promise.all([
+  sb.from("wedding_messages").select("id,guest_name,message,created_at").order("created_at",{ascending:false}),
+  sb.from("wedding_uploads").select("id,guest_name,file_name,storage_path,public_url,mime_type,file_size,created_at").order("created_at",{ascending:false})
+ ]);
+ if(m.error||u.error){$("dashStatus").textContent="Could not load submissions: "+(m.error?.message||u.error?.message);return;}
+ $("counts").textContent=`${m.data.length} messages · ${u.data.length} uploads`;
+ $("messageList").innerHTML=m.data.length?m.data.map(x=>`<article class="item"><div><strong>${esc(x.guest_name)}</strong><div class="meta">${esc(date(x.created_at))}</div><div class="message">${esc(x.message)}</div></div></article>`).join(""):'<p class="empty">No messages yet.</p>';
+ $("uploadList").innerHTML=u.data.length?u.data.map(x=>{
+  const isImage=(x.mime_type||"").startsWith("image/");
+  const preview=isImage?`<img class="thumb" src="${esc(x.public_url)}" alt="">`:`<div class="fileicon">▶</div>`;
+  const size=(x.file_size/1024/1024).toFixed(2)+" MB";
+  return `<article class="item"><div class="media">${preview}<div><strong>${esc(x.guest_name)}</strong><div>${esc(x.file_name)}</div><div class="meta">${esc(date(x.created_at))} · ${size}</div></div></div><div class="actions"><a class="btn" href="${esc(x.public_url)}" target="_blank" rel="noopener">Open</a><button data-download="${esc(x.public_url)}" data-name="${esc(x.file_name)}">Download</button></div></article>`;
+ }).join(""):'<p class="empty">No photos or videos yet.</p>';
+ document.querySelectorAll("[data-download]").forEach(b=>b.onclick=async()=>{
+  const old=b.textContent;b.disabled=true;b.textContent="Downloading…";
+  try{const r=await fetch(b.dataset.download);if(!r.ok)throw new Error("Download failed");const blob=await r.blob();const a=document.createElement("a");const url=URL.createObjectURL(blob);a.href=url;a.download=b.dataset.name||"wedding-media";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+  catch(e){window.open(b.dataset.download,"_blank","noopener");}
+  b.disabled=false;b.textContent=old;
+ });
+ $("dashStatus").textContent="Updated just now.";
+}
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session){setSignedIn(true);await loadAll();}})();
+</script>
+</body>
+</html>
